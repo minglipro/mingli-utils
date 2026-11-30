@@ -110,6 +110,7 @@ dependencies {
     compileOnly("com.fasterxml.jackson.module:jackson-module-kotlin:2.21.0")
     compileOnly("org.springframework:spring-context:5.3.0")
     compileOnly("org.springframework.boot:spring-boot-autoconfigure:2.7.16")
+    compileOnly("com.mingliqiye.document.format:json:2.8.1")
     compileOnly("tools.jackson.core:jackson-databind:3.1.0")
     compileOnly(fileTree("libs"))
     compileOnly("com.google.code.gson:gson:2.13.2")
@@ -137,6 +138,7 @@ dependencies {
     testImplementation("com.mingliqiye.logger:logger-log4j2:1.0.9")
     testImplementation("com.google.code.gson:gson:2.13.2")
     testImplementation("com.alibaba.fastjson2:fastjson2:2.0.66")
+    testImplementation("com.mingliqiye.document.format:json:2.8.1")
 
     testImplementation("com.fasterxml.jackson.core:jackson-databind:2.21.0")
     testImplementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.21.0")
