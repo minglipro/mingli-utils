@@ -16,7 +16,7 @@
  * ProjectName mingli-utils
  * ModuleName mingli-utils.main
  * CurrentFile JsonAutoConfiguration.kt
- * LastUpdate 2026-11-30 23:00:00
+ * LastUpdate 2026-11-30 23:24:06
  * UpdateUser MingLiPro
  */
 
@@ -29,29 +29,15 @@ import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderCustomiz
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.context.annotation.Bean
 
-/**
- * 本工具库默认 JSON 转换器的自动配置。
- *
- * 向容器注册统一的 [JsonBuilderCustomizer] Bean，预置 UUID、DateTime、
- * NetworkEndpoint 三种 JSON 转换器；Jackson 2 / Jackson 3 / Gson / Fastjson2 /
- * mingli-document 的自动配置都会收集并应用它。
- */
 @AutoConfiguration
 open class JsonAutoConfiguration {
-
-	/**
-	 * 创建预置默认 JSON 转换器的统一构建定制器。
-	 *
-	 * @return 追加了 UUID、DateTime、NetworkEndpoint 转换器的定制器
-	 */
-	@Bean("mingliUtilsJsonBuilder")
-	fun jsonBuilder(): JsonBuilderCustomizer = JsonBuilderCustomizer {
-		it.apply {
-			addJsonConverters(
-				UUIDJsonConverter(),
-				DateTimeJsonConverter(),
-				NetworkEndpointJsonConverter(),
-			)
-		}
-	}
+    @Bean("autoConfigurationJsonBuilderCustomizer")
+    open fun jsonBuilderCustomizer(): JsonBuilderCustomizer =
+        JsonBuilderCustomizer {
+            it.addJsonConverters(
+                UUIDJsonConverter(),
+                DateTimeJsonConverter(),
+                NetworkEndpointJsonConverter(),
+            )
+        }
 }

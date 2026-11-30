@@ -16,66 +16,57 @@
  * ProjectName mingli-utils
  * ModuleName mingli-utils.main
  * CurrentFile Jackson3AutoConfiguration.kt
- * LastUpdate 2026-11-17 10:16:38
+ * LastUpdate 2026-11-30 23:56:25
  * UpdateUser MingLiPro
  */
 
-package com.mingliqiye.utils.springboot.autoconfigure;
+package com.mingliqiye.utils.springboot.autoconfigure
 
+import com.mingliqiye.utils.json.api.JSONA
+import com.mingliqiye.utils.json.api.Jackson3JsonApi
+import com.mingliqiye.utils.json.api.base.JsonApi
 import com.mingliqiye.utils.json.converters.base.getJackson3Module
 import com.mingliqiye.utils.logger.MingLiLoggerFactory
 import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderCustomizer
 import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderImpl
 import org.springframework.beans.factory.ObjectProvider
+import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.AutoConfigureAfter
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer
 import org.springframework.context.annotation.Bean
+import tools.jackson.databind.ObjectMapper
 
-/**
- * Jackson 3 的序列化模块自动配置。
- *
- * 在类路径存在 Jackson 3（`tools.jackson.databind.json.JsonMapper`）
- * 及 Spring Boot 的 Jackson 自动配置时生效，并在其之后处理，
- * 向容器注册名为 `jackson3MapperBuilderCustomizer` 的 [JsonMapperBuilderCustomizer] Bean，
- * 将容器中所有 [JsonBuilderCustomizer] 定制器收集的 JSON 转换器以 Jackson 3 模块形式安装到 JsonMapper。
- */
-@ConditionalOnClass(name = ["tools.jackson.databind.json.JsonMapper", "org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration"])
+@AutoConfiguration
+@ConditionalOnClass(
+    name = ["tools.jackson.databind.json.JsonMapper", "org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration"],
+)
 @AutoConfigureAfter(name = ["org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration"])
 open class Jackson3AutoConfiguration {
+    companion object {
+        val log = MingLiLoggerFactory.getLogger<Jackson3AutoConfiguration>()
+    }
 
-	private val log = MingLiLoggerFactory.getLogger<Jackson3AutoConfiguration>()
+    @Bean("jackson3ObjectMapperBuilderCustomizer")
+    @ConditionalOnMissingBean(JsonApi::class)
+    open fun jackson3ObjectMapperBuilderCustomizer(builders: ObjectProvider<JsonBuilderCustomizer>): JsonMapperBuilderCustomizer {
+        val customizers = builders.toList()
+        val impl = JsonBuilderImpl()
+        log.info("found ${customizers.size} JsonBuilderCustomizer")
+        customizers.forEach {
+            it.customize(impl)
+        }
+        return JsonMapperBuilderCustomizer {
+            it.addModules(*impl.converters.map { converter -> converter.getJackson3Module() }.toTypedArray())
+        }
+    }
 
-	/**
-	 * 创建 Jackson 3 的 JsonMapper 构建定制器 Bean。
-	 *
-	 * 按 `@Order` 顺序依次应用容器中所有 [JsonBuilderCustomizer] 定制器，
-	 * 将收集到的 JSON 转换器转换为 Jackson 3 模块并注册到 JsonMapper 构建器。
-	 * 仅在容器中不存在同名 Bean 时创建。
-	 *
-	 * @param builders 容器中的 Jackson 构建定制器，按顺序依次应用
-	 * @return 安装自定义模块的 [JsonMapperBuilderCustomizer]
-	 */
-	@Bean("jackson3MapperBuilderCustomizer")
-	@ConditionalOnMissingBean(name = ["jackson3MapperBuilderCustomizer"])
-	fun jsonMapperBuilderCustomizer(builders: ObjectProvider<JsonBuilderCustomizer>): JsonMapperBuilderCustomizer {
-		val builderList = builders.orderedStream().toList()
-		var jsonBuilderImpl = JsonBuilderImpl()
-		log.info("scan ${builderList.size} JsonBuilders")
-		builderList.forEach {
-			jsonBuilderImpl = it.customize(jsonBuilderImpl) as JsonBuilderImpl
-		}
-		return JsonMapperBuilderCustomizer {
-			it.addModules(
-				*jsonBuilderImpl.getData().map { converter ->
-					converter.getJackson3Module().also { module ->
-						log.debug("Jackson3 Module Install {}", module.moduleName)
-					}
-				}.toTypedArray()
-			)
-		}
-
-	}
-
+    @Bean("jsonApi")
+    @ConditionalOnMissingBean(JsonApi::class)
+    open fun jsonApi(objectMapper: ObjectMapper): JsonApi =
+        Jackson3JsonApi(objectMapper).also {
+            JSONA.setJsonApi(it)
+            log.info("JSONA use ${it.javaClass}")
+        }
 }

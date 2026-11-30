@@ -16,7 +16,7 @@
  * ProjectName mingli-utils
  * ModuleName mingli-utils.main
  * CurrentFile AutoConfiguration.kt
- * LastUpdate 2026-03-10 09:04:30
+ * LastUpdate 2026-11-30 22:47:00
  * UpdateUser MingLiPro
  */
 
@@ -32,18 +32,17 @@ import org.springframework.context.annotation.ComponentScan
  */
 @AutoConfiguration
 @ComponentScan(
-	"com.mingliqiye.utils.springboot.bean",
-	"com.mingliqiye.utils.springboot.converters",
-	"com.mingliqiye.utils.springboot.listener",
+    "com.mingliqiye.utils.springboot.bean",
+    "com.mingliqiye.utils.springboot.converters",
 )
 open class AutoConfiguration {
-
-	/**
-	 * 初始化块，在类实例化时执行。
-	 *
-	 * 调用printBanner方法打印启动横幅，并记录日志表示自动配置成功。
-	 */
-	init {
-		com.mingliqiye.utils.main.Main.printb()
-	}
+    /**
+     * 初始化块，在类实例化时执行。
+     *
+     * 调用printBanner方法打印启动横幅，并记录日志表示自动配置成功。
+     */
+    init {
+        com.mingliqiye.utils.main.Main
+            .printb()
+    }
 }

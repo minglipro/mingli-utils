@@ -16,7 +16,7 @@
  * ProjectName mingli-utils
  * ModuleName mingli-utils
  * CurrentFile build.gradle.kts
- * LastUpdate 2026-11-26 23:31:24
+ * LastUpdate 2026-11-30 23:35:11
  * UpdateUser MingLiPro
  */
 
@@ -102,7 +102,7 @@ repositories {
 dependencies {
     implementation("org.slf4j:slf4j-api:2.0.17")
     implementation(kotlin("reflect"))
-    api("com.mingliqiye.utils.aliasfor:alias-for:1.0.1")
+    api("com.mingliqiye.utils.aliasfor:alias-for:1.0.3")
     compileOnly("org.mindrot:jbcrypt:0.4")
     compileOnly("com.squareup.okhttp3:okhttp:5.3.2")
     api("com.mingliqiye.exception:mingli-exception:1.1.1-Final")
@@ -111,6 +111,7 @@ dependencies {
     compileOnly("org.springframework:spring-context:5.3.0")
     compileOnly("org.springframework.boot:spring-boot-autoconfigure:2.7.16")
     compileOnly("com.mingliqiye.document.format:json:2.8.1")
+    compileOnly("com.mingliqiye.document:spring-boot4:2.8.1")
     compileOnly("tools.jackson.core:jackson-databind:3.1.0")
     compileOnly(fileTree("libs"))
     compileOnly("com.google.code.gson:gson:2.13.2")
@@ -125,6 +126,7 @@ dependencies {
     compileOnly("com.baomidou:mybatis-plus-spring:3.5.9")
     compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-reactor:1.10.2")
+    compileOnly("com.alibaba.fastjson2:fastjson2-extension-spring6:2.0.66")
     compileOnly("org.redisson:redisson:4.8.0")
     testImplementation("org.junit.jupiter:junit-jupiter:5.7.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -142,9 +144,15 @@ dependencies {
 
     testImplementation("com.fasterxml.jackson.core:jackson-databind:2.21.0")
     testImplementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.21.0")
-
+    testImplementation("com.alibaba.fastjson2:fastjson2-extension-spring6:2.0.66")
     testImplementation("tools.jackson.module:jackson-module-kotlin:3.1.0")
     testImplementation("tools.jackson.core:jackson-databind:3.1.0")
+    testImplementation("org.springframework:spring-web:5.3.39")
+    testImplementation("org.springframework.boot:spring-boot-test:2.7.16")
+    testImplementation("org.springframework.boot:spring-boot-autoconfigure:2.7.16")
+    testImplementation("org.assertj:assertj-core:3.24.2")
+    testImplementation("jakarta.annotation:jakarta.annotation-api:2.1.1")
+    testImplementation("com.mingliqiye.document:spring-boot4:2.8.1")
     testImplementation(kotlin("test"))
 }
 
@@ -304,3 +312,4 @@ signing {
     project.ext.set("signing.keyId", keyId)
     project.ext.set("signing.password", "")
 }
+

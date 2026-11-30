@@ -15,36 +15,24 @@
  *
  * ProjectName mingli-utils
  * ModuleName mingli-utils.main
- * CurrentFile JsonBuilderImpl.kt
- * LastUpdate 2026-11-30 23:00:00
+ * CurrentFile JsonBuilderCustomizer.kt
+ * LastUpdate 2026-11-30 23:06:06
  * UpdateUser MingLiPro
  */
 
 package com.mingliqiye.utils.springboot.autoconfigure.builder
 
-import com.mingliqiye.utils.json.converters.base.BaseJsonConverter
-
 /**
- * [JsonBuilder] 的默认实现，以列表收集 [BaseJsonConverter]。
+ * 统一 JSON 构建定制器。
+ *
+ * 注册为 Spring Bean 后，会被所有 JSON 自动配置按 `@Order` 顺序收集并应用。
  */
-open class JsonBuilderImpl : JsonBuilder() {
-
-	private val data = mutableListOf<BaseJsonConverter<*>>()
-
-	override fun addJsonConverter(jsonConverter: BaseJsonConverter<*>): JsonBuilderImpl {
-		data.add(jsonConverter)
-		return this
-	}
-
-	override fun addJsonConverters(vararg jsonConverters: BaseJsonConverter<*>): JsonBuilderImpl {
-		data.addAll(jsonConverters)
-		return this
-	}
-
-	/**
-	 * 获取已收集的全部 JSON 转换器。
-	 *
-	 * @return 转换器列表快照
-	 */
-	fun getData(): List<BaseJsonConverter<*>> = data.toList()
+fun interface JsonBuilderCustomizer {
+    /**
+     * 对给定构建器应用自定义配置。
+     *
+     * @param builder 统一 JSON 构建器
+     * @return 定制后的构建器
+     */
+    fun customize(builder: JsonBuilder)
 }

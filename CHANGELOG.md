@@ -4,6 +4,34 @@
 
 本文件记录 mingli-utils 各版本的主要变更。
 
+## [5.8.1] - 2026-12-01
+
+### 新增
+
+- **json**：新增 mingli-document 的 `JsonApi` 实现 `MingliDocumentJsonApi`。
+- **json**：新增 mingli-document writer / reader / `BaseJsonConverter` 适配，
+  支持把 mingli-utils 转换器注册到 mingli-document Mapper。
+- **springboot**：新增 `DocumentAutoConfiguration`，仅在
+  `com.mingliqiye.document.spring.boot4.autoconfigure.DocumentJsonMapperAutoConfiguration`
+  存在时生效，并包装 Spring 管理的 `JsonMapper`。
+- **build**：`format-json` 与 `spring-boot4` 作为可选 `compileOnly` 依赖。
+
+### 变更
+
+- **springboot**：统一 JSON 构建器为 `JsonBuilder` / `JsonBuilderCustomizer` /
+  `JsonBuilderImpl`，Jackson 2 / Jackson 3 / Gson / Fastjson2 / mingli-document
+  自动配置全部使用同一套构建器。
+- **springboot**：各自动配置统一从 Spring 管理的 Mapper/Gson/ObjectMapper
+  创建 `JsonApi`，并统一初始化 `JSONA`。
+- **springboot**：自动配置类合并整理，移除重复的 JsonApi 配置类。
+- **format**：整理 `JsonConverterUtils` 的共享转换器注册逻辑。
+
+### 测试
+
+- 新增 `TestMingliDocumentJsonApi`、`TestMingliDocumentAdapters`。
+- 新增 `TestJsonAutoConfigurations`，覆盖 Jackson 2 / Gson / Fastjson2 /
+  mingli-document 自动配置与 `JsonBuilder`。
+
 ## [5.8.0] - 2026-11-26
 
 ### 变更
