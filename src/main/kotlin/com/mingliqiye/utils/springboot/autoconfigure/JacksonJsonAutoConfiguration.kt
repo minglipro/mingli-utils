@@ -24,8 +24,8 @@ package com.mingliqiye.utils.springboot.autoconfigure
 
 import com.mingliqiye.utils.json.converters.base.getJacksonModule
 import com.mingliqiye.utils.logger.MingLiLoggerFactory
-import com.mingliqiye.utils.springboot.autoconfigure.builder.JacksonBuilder
-import com.mingliqiye.utils.springboot.autoconfigure.builder.JacksonJsonBuilderImpl
+import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderCustomizer
+import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderImpl
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.AutoConfigureAfter
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
@@ -74,7 +74,7 @@ open class JacksonJsonAutoConfiguration {
 	/**
 	 * 创建 Jackson 2 的 ObjectMapper 构建定制器 Bean（名称 `jacksonMapperBuilderCustomizer`）。
 	 *
-	 * 按 `@Order` 顺序依次应用容器中所有 [JacksonBuilder] 定制器，
+	 * 按 `@Order` 顺序依次应用容器中所有 [JsonBuilderCustomizer] 定制器，
 	 * 将收集到的 JSON 转换器转换为 Jackson 2 模块并安装到 ObjectMapper 构建器。
 	 * 仅在容器中不存在同名 Bean 时创建。
 	 *
@@ -83,15 +83,15 @@ open class JacksonJsonAutoConfiguration {
 	 */
 	@Bean("jacksonMapperBuilderCustomizer")
 	@ConditionalOnMissingBean(name = ["jacksonMapperBuilderCustomizer"])
-	fun jackson2ObjectMapperBuilderCustomizer(builders: ObjectProvider<JacksonBuilder>): Jackson2ObjectMapperBuilderCustomizer {
+	fun jackson2ObjectMapperBuilderCustomizer(builders: ObjectProvider<JsonBuilderCustomizer>): Jackson2ObjectMapperBuilderCustomizer {
 		val builderList = builders.orderedStream().toList()
-		var jacksonJsonBuilderImpl = JacksonJsonBuilderImpl()
+		var jsonBuilderImpl = JsonBuilderImpl()
 		builderList.forEach {
-			jacksonJsonBuilderImpl = it.customize(jacksonJsonBuilderImpl) as JacksonJsonBuilderImpl
+			jsonBuilderImpl = it.customize(jsonBuilderImpl) as JsonBuilderImpl
 		}
 		return Jackson2ObjectMapperBuilderCustomizer { builder ->
 			builder.modulesToInstall(
-				*jacksonJsonBuilderImpl.getData().map { converter ->
+				*jsonBuilderImpl.getData().map { converter ->
 					converter.getJacksonModule().also { module ->
 						log.debug("Jackson Module Install {}", module.moduleName)
 					}

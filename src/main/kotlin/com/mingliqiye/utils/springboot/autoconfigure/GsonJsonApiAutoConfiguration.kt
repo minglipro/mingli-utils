@@ -27,8 +27,8 @@ import com.mingliqiye.utils.json.api.GsonJsonApi
 import com.mingliqiye.utils.json.api.base.JsonApi
 import com.mingliqiye.utils.json.converters.base.registerToGson
 import com.mingliqiye.utils.logger.MingLiLoggerFactory
-import com.mingliqiye.utils.springboot.autoconfigure.builder.GsonJsonBuilder
-import com.mingliqiye.utils.springboot.autoconfigure.builder.GsonJsonBuilderImpl
+import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderCustomizer
+import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderImpl
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.AutoConfigureAfter
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
@@ -38,7 +38,7 @@ import org.springframework.context.annotation.Bean
 /**
  * 基于 Gson 的 [JsonApi] 自动配置。
  *
- * 在类路径存在 Gson 时生效，收集容器中的 [GsonJsonBuilder] 定制器，将其中登记的
+ * 在类路径存在 Gson 时生效，收集容器中的 [JsonBuilderCustomizer] 定制器，将其中登记的
  * [com.mingliqiye.utils.json.converters.base.BaseJsonConverter] 注册为 Gson 类型适配器，
  * 最后包装为 [GsonJsonApi] 并以 [JsonApi] 类型注册为 Bean。
  *
@@ -49,7 +49,6 @@ import org.springframework.context.annotation.Bean
  * - 只有 Gson 时会创建 Gson 实现。
  *
  * @see GsonJsonApi
- * @see GsonJsonBuilder
  */
 @ConditionalOnClass(name = ["com.google.gson.Gson"])
 @AutoConfigureAfter(
@@ -76,12 +75,12 @@ open class GsonJsonApiAutoConfiguration {
 	 */
 	@Bean("gsonJsonApi")
 	@ConditionalOnMissingBean(JsonApi::class)
-	open fun jsonApi(builders: ObjectProvider<GsonJsonBuilder>): JsonApi {
-		var builder = GsonJsonBuilderImpl()
+	open fun jsonApi(builders: ObjectProvider<JsonBuilderCustomizer>): JsonApi {
+		var builder = JsonBuilderImpl()
 		val builderList = builders.orderedStream().toList()
-		log.info("scan ${builderList.size} GsonJsonBuilders")
+		log.info("scan ${builderList.size} JsonBuilders")
 		builderList.forEach {
-			builder = it.customize(builder)
+			builder = it.customize(builder) as JsonBuilderImpl
 		}
 
 		val gsonBuilder = GsonBuilder()

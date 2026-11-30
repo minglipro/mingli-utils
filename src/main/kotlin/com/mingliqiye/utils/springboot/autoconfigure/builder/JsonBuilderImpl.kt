@@ -15,8 +15,8 @@
  *
  * ProjectName mingli-utils
  * ModuleName mingli-utils.main
- * CurrentFile JacksonJsonBuilder.kt
- * LastUpdate 2026-11-17 20:09:28
+ * CurrentFile JsonBuilderImpl.kt
+ * LastUpdate 2026-11-30 23:00:00
  * UpdateUser MingLiPro
  */
 
@@ -25,23 +25,26 @@ package com.mingliqiye.utils.springboot.autoconfigure.builder
 import com.mingliqiye.utils.json.converters.base.BaseJsonConverter
 
 /**
- * Jackson JSON 构建器抽象基类，定义向构建器追加 JSON 转换器的方法。
- * 收集到的转换器最终会被转换为 Jackson 2 / Jackson 3 的序列化模块并安装。
+ * [JsonBuilder] 的默认实现，以列表收集 [BaseJsonConverter]。
  */
-sealed class JacksonJsonBuilder {
-	/**
-	 * 追加单个 JSON 转换器。
-	 *
-	 * @param jsonConverter 待追加的 JSON 转换器
-	 * @return 当前构建器实例，支持链式调用
-	 */
-	abstract fun addJsonConverter(jsonConverter: BaseJsonConverter<*>): JacksonJsonBuilder
+open class JsonBuilderImpl : JsonBuilder() {
+
+	private val data = mutableListOf<BaseJsonConverter<*>>()
+
+	override fun addJsonConverter(jsonConverter: BaseJsonConverter<*>): JsonBuilderImpl {
+		data.add(jsonConverter)
+		return this
+	}
+
+	override fun addJsonConverters(vararg jsonConverters: BaseJsonConverter<*>): JsonBuilderImpl {
+		data.addAll(jsonConverters)
+		return this
+	}
 
 	/**
-	 * 批量追加 JSON 转换器。
+	 * 获取已收集的全部 JSON 转换器。
 	 *
-	 * @param jsonConverters 待追加的 JSON 转换器数组
-	 * @return 当前构建器实例，支持链式调用
+	 * @return 转换器列表快照
 	 */
-	abstract fun addJsonConverters(vararg jsonConverters: BaseJsonConverter<*>): JacksonJsonBuilder
+	fun getData(): List<BaseJsonConverter<*>> = data.toList()
 }

@@ -16,7 +16,7 @@
  * ProjectName mingli-utils
  * ModuleName mingli-utils.main
  * CurrentFile JsonAutoConfiguration.kt
- * LastUpdate 2026-11-17 20:10:26
+ * LastUpdate 2026-11-30 23:00:00
  * UpdateUser MingLiPro
  */
 
@@ -25,29 +25,27 @@ package com.mingliqiye.utils.springboot.autoconfigure
 import com.mingliqiye.utils.json.converters.DateTimeJsonConverter
 import com.mingliqiye.utils.json.converters.NetworkEndpointJsonConverter
 import com.mingliqiye.utils.json.converters.UUIDJsonConverter
-import com.mingliqiye.utils.springboot.autoconfigure.builder.FastJson2JsonBuilder
-import com.mingliqiye.utils.springboot.autoconfigure.builder.GsonJsonBuilder
-import com.mingliqiye.utils.springboot.autoconfigure.builder.JacksonBuilder
+import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderCustomizer
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.context.annotation.Bean
 
 /**
  * 本工具库默认 JSON 转换器的自动配置。
  *
- * 向容器注册名为 `mingliUtilsJacksonBuilder` 的 [JacksonBuilder] Bean，
- * 预置 UUID、DateTime、NetworkEndpoint 三种类型的 JSON 转换器，
- * 供 Jackson 2 / Jackson 3 的自动配置收集并安装为序列化模块。
+ * 向容器注册统一的 [JsonBuilderCustomizer] Bean，预置 UUID、DateTime、
+ * NetworkEndpoint 三种 JSON 转换器；Jackson 2 / Jackson 3 / Gson / Fastjson2 /
+ * mingli-document 的自动配置都会收集并应用它。
  */
 @AutoConfiguration
 open class JsonAutoConfiguration {
 
 	/**
-	 * 创建预置默认 JSON 转换器的 [JacksonBuilder] Bean。
+	 * 创建预置默认 JSON 转换器的统一构建定制器。
 	 *
-	 * @return 追加了 UUID、DateTime、NetworkEndpoint 转换器的构建定制器
+	 * @return 追加了 UUID、DateTime、NetworkEndpoint 转换器的定制器
 	 */
-	@Bean("mingliUtilsJacksonBuilder")
-	fun jacksonBuilder(): JacksonBuilder = JacksonBuilder {
+	@Bean("mingliUtilsJsonBuilder")
+	fun jsonBuilder(): JsonBuilderCustomizer = JsonBuilderCustomizer {
 		it.apply {
 			addJsonConverters(
 				UUIDJsonConverter(),
@@ -56,40 +54,4 @@ open class JsonAutoConfiguration {
 			)
 		}
 	}
-
-	/**
-	 * 创建预置默认 JSON 转换器的 [GsonJsonBuilder] Bean。
-	 *
-	 * 与 [jacksonBuilder] 使用同一组默认转换器；仅当 Gson 自动配置生效时才会被
-	 * [GsonJsonApiAutoConfiguration] 收集。
-	 *
-	 * @return 追加了 UUID、DateTime、NetworkEndpoint 转换器的 Gson 构建定制器
-	 */
-	@Bean("mingliUtilsGsonBuilder")
-	fun gsonJsonBuilder(): GsonJsonBuilder = GsonJsonBuilder {
-		it.apply {
-			addJsonConverters(
-				UUIDJsonConverter(),
-				DateTimeJsonConverter(),
-				NetworkEndpointJsonConverter(),
-			)
-		}
-	}
-
-	/**
-	 * 创建预置默认 JSON 转换器的 [FastJson2JsonBuilder] Bean。
-	 *
-	 * @return 追加了 UUID、DateTime、NetworkEndpoint 转换器的 Fastjson2 构建定制器
-	 */
-	@Bean("mingliUtilsFastJson2Builder")
-	fun fastJson2JsonBuilder(): FastJson2JsonBuilder = FastJson2JsonBuilder {
-		it.apply {
-			addJsonConverters(
-				UUIDJsonConverter(),
-				DateTimeJsonConverter(),
-				NetworkEndpointJsonConverter(),
-			)
-		}
-	}
-
 }

@@ -28,8 +28,8 @@ import com.mingliqiye.utils.json.api.FastJson2JsonApi
 import com.mingliqiye.utils.json.api.base.JsonApi
 import com.mingliqiye.utils.json.converters.base.registerToFastJson2
 import com.mingliqiye.utils.logger.MingLiLoggerFactory
-import com.mingliqiye.utils.springboot.autoconfigure.builder.FastJson2JsonBuilder
-import com.mingliqiye.utils.springboot.autoconfigure.builder.FastJson2JsonBuilderImpl
+import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderCustomizer
+import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderImpl
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.AutoConfigureAfter
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
@@ -39,7 +39,7 @@ import org.springframework.context.annotation.Bean
 /**
  * 基于 Fastjson2 的 [JsonApi] 自动配置。
  *
- * 在类路径存在 Fastjson2 时生效，收集容器中的 [FastJson2JsonBuilder] 定制器，
+ * 在类路径存在 Fastjson2 时生效，收集容器中的 [JsonBuilderCustomizer] 定制器，
  * 把登记的 [com.mingliqiye.utils.json.converters.base.BaseJsonConverter] 注册到独立
  * 的 Fastjson2 writer/reader provider，最后包装为 [FastJson2JsonApi]。
  *
@@ -73,12 +73,12 @@ open class FastJson2JsonApiAutoConfiguration {
 	 */
 	@Bean("fastJson2JsonApi")
 	@ConditionalOnMissingBean(JsonApi::class)
-	open fun jsonApi(builders: ObjectProvider<FastJson2JsonBuilder>): JsonApi {
-		var builder = FastJson2JsonBuilderImpl()
+	open fun jsonApi(builders: ObjectProvider<JsonBuilderCustomizer>): JsonApi {
+		var builder = JsonBuilderImpl()
 		val builderList = builders.orderedStream().toList()
-		log.info("scan ${builderList.size} FastJson2JsonBuilders")
+		log.info("scan ${builderList.size} JsonBuilders")
 		builderList.forEach {
-			builder = it.customize(builder)
+			builder = it.customize(builder) as JsonBuilderImpl
 		}
 
 		val writerProvider = ObjectWriterProvider()

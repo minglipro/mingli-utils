@@ -27,8 +27,8 @@ import com.mingliqiye.utils.json.api.MingliDocumentJsonApi
 import com.mingliqiye.utils.json.api.base.JsonApi
 import com.mingliqiye.utils.json.converters.base.BaseJsonConverter
 import com.mingliqiye.utils.json.converters.base.toDocumentConverter
-import com.mingliqiye.utils.springboot.autoconfigure.builder.MingliDocumentJsonBuilder
-import com.mingliqiye.utils.springboot.autoconfigure.builder.MingliDocumentJsonBuilderImpl
+import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderCustomizer
+import com.mingliqiye.utils.springboot.autoconfigure.builder.JsonBuilderImpl
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.AutoConfigureAfter
@@ -41,13 +41,12 @@ import org.springframework.context.annotation.Bean
  *
  * 当类路径存在 `com.mingliqiye.document.format.json.JsonMapper` 时生效，注册
  * [MingliDocumentJsonApi] 作为 [JsonApi] Bean，并把容器中的
- * [BaseJsonConverter] 与 [MingliDocumentJsonBuilder] 收集后注册为 mingli-document 转换器。
+ * [BaseJsonConverter] 与 [JsonBuilderCustomizer] 收集后注册为 mingli-document 转换器。
  *
  * 该配置排在 Jackson / Gson / Fastjson2 之后，并遵循
  * `@ConditionalOnMissingBean(JsonApi::class)`；因此只有其它 JSON 实现都不存在时才生效。
  *
  * @see MingliDocumentJsonApi
- * @see MingliDocumentJsonConvertersAutoConfiguration
  */
 @AutoConfiguration
 @AutoConfigureAfter(
@@ -72,9 +71,9 @@ open class MingliDocumentJsonApiAutoConfiguration {
 	@ConditionalOnMissingBean(JsonApi::class)
 	open fun jsonApi(
 		converters: ObjectProvider<BaseJsonConverter<*>>,
-		builders: ObjectProvider<MingliDocumentJsonBuilder>,
+		builders: ObjectProvider<JsonBuilderCustomizer>,
 	): JsonApi {
-		val builder = MingliDocumentJsonBuilderImpl()
+		val builder = JsonBuilderImpl()
 		for (converter in converters.orderedStream().toList()) {
 			builder.addJsonConverter(converter)
 		}
